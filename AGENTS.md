@@ -8,3 +8,8 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Keep the shared management shell in the root route and each menu section in its own leaf route, so navigation and page metadata remain consistent.
+- This first stage is presentation-only: render unavailable metrics as missing data and keep write controls disabled until secure data services exist; never seed or simulate business records.
+- Share navigation, empty states and module layouts through management components to keep subsequent module implementation consistent.
