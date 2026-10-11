@@ -14,3 +14,6 @@
 - Keep the shared management shell in the root route and each menu section in its own leaf route, so navigation and page metadata remain consistent.
 - This first stage is presentation-only: render unavailable metrics as missing data and keep write controls disabled until secure data services exist; never seed or simulate business records.
 - Share navigation, empty states and module layouts through management components to keep subsequent module implementation consistent.
+- Business tables allow access only to users with the `admin` role in `public.user_roles` (checked via `public.has_role`), never to anon — because the bakery is operated by explicitly authorized accounts only.
+- Ingredient/supplier records are never physically deleted once referenced (FKs use ON DELETE RESTRICT); deactivate via `is_active` — to preserve purchase and lot traceability.
+- Purchases are stored separately from ingredient registration (`purchases` header + `purchase_items` with price, lot and expiry) — so prices can vary over time.
