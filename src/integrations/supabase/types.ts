@@ -59,6 +59,7 @@ export type Database = {
           lot_code: string | null
           purchase_id: string
           quantity: number
+          quantity_in_stock_unit: number | null
           total_price: number
           unit: string
           updated_at: string
@@ -71,6 +72,7 @@ export type Database = {
           lot_code?: string | null
           purchase_id: string
           quantity: number
+          quantity_in_stock_unit?: number | null
           total_price: number
           unit: string
           updated_at?: string
@@ -83,6 +85,7 @@ export type Database = {
           lot_code?: string | null
           purchase_id?: string
           quantity?: number
+          quantity_in_stock_unit?: number | null
           total_price?: number
           unit?: string
           updated_at?: string
@@ -213,6 +216,13 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      unit_factor: {
+        Args: { _unit: string }
+        Returns: {
+          dimension: string
+          factor: number
+        }[]
       }
     }
     Enums: {
