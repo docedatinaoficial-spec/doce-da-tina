@@ -17,3 +17,5 @@
 - Business tables allow access only to users with the `admin` role in `public.user_roles` (checked via `public.has_role`), never to anon — because the bakery is operated by explicitly authorized accounts only.
 - Ingredient/supplier records are never physically deleted once referenced (FKs use ON DELETE RESTRICT); deactivate via `is_active` — to preserve purchase and lot traceability.
 - Purchases are stored separately from ingredient registration (`purchases` header + `purchase_items` with price, lot and expiry) — so prices can vary over time.
+- `user_roles` is read-only from the app (own row only); role changes happen only through privileged backend access — to prevent privilege escalation.
+- Purchase integrity is enforced by DB triggers: `created_by` comes from the session, expiry ≥ purchase date, and `quantity_in_stock_unit` is computed (g↔kg, ml↔litro, no cross-dimension) — so the browser can never supply trusted values.
