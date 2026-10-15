@@ -116,7 +116,7 @@ export function SuppliersPanel() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent>
         <DialogHeader><DialogTitle>{editing ? 'Editar fornecedor' : 'Novo fornecedor'}</DialogTitle><DialogDescription>Fornecedores não são apagados; desative quando não usar mais.</DialogDescription></DialogHeader>
-        <form onSubmit={submit} className="grid gap-3">
+        <form onSubmit={submit} noValidate className="grid gap-3">
           <div className="grid gap-1.5"><Label htmlFor="s-name">Nome *</Label><Input id="s-name" maxLength={150} value={form.name} onChange={set('name')} required/></div>
           <div className="grid gap-1.5"><Label htmlFor="s-contact">Pessoa de contato</Label><Input id="s-contact" maxLength={150} value={form.contact_name} onChange={set('contact_name')}/></div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
