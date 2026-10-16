@@ -15,6 +15,13 @@
       "when": 1791942571020,
       "tag": "0001_audit_fixes",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1792119506172,
+      "tag": "0002_purchases_readonly_atomic",
+      "breakpoints": true
     }
   ]
 }

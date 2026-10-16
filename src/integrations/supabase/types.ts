@@ -217,6 +217,16 @@ export type Database = {
         }
         Returns: boolean
       }
+      register_purchase: {
+        Args: {
+          _invoice_reference: string
+          _items: Json
+          _notes: string
+          _purchase_date: string
+          _supplier_id: string
+        }
+        Returns: string
+      }
       unit_factor: {
         Args: { _unit: string }
         Returns: {
