@@ -69,11 +69,11 @@ export function IngredientsPanel() {
 
   const save = useMutation({
     mutationFn: async (f: Form) => {
-      const payload: Record<string, unknown> = { name: f.name.trim(), category: f.category, minimum_stock: parseNum(f.minimum_stock), notes: f.notes.trim() || null };
+      const payload: { name: string; category: string; minimum_stock: number; notes: string | null; stock_unit?: string } = { name: f.name.trim(), category: f.category, minimum_stock: parseNum(f.minimum_stock), notes: f.notes.trim() || null };
       if (!editing || !unitLocked) payload.stock_unit = f.stock_unit;
       const { error } = editing
         ? await supabase.from('ingredients').update(payload).eq('id', editing.id).select('id').single()
-        : await supabase.from('ingredients').insert(payload as never).select('id').single();
+        : await supabase.from('ingredients').insert({ ...payload, stock_unit: f.stock_unit }).select('id').single();
       if (error) throw error;
     },
     onSuccess: () => { toast.success(editing ? 'Ingrediente atualizado.' : 'Ingrediente cadastrado.'); setOpen(false); qc.invalidateQueries({ queryKey: KEY }); },
