@@ -1,0 +1,1 @@
+REVOKE DELETE, TRUNCATE ON public.products, public.recipe_items FROM authenticated, anon;
