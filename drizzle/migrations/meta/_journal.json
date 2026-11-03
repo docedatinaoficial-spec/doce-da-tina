@@ -29,6 +29,13 @@
       "when": 1793676515488,
       "tag": "0003_products_recipes",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793676541965,
+      "tag": "0004_products_recipes_no_delete",
+      "breakpoints": true
     }
   ]
 }
