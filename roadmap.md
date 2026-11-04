@@ -5,4 +5,8 @@
 - [x] Fornecedores conectados ao banco (listar, cadastrar, editar, buscar, ativar/desativar).
 - [x] Ingredientes conectados ao banco (listar, cadastrar, editar, buscar, ativar/desativar, unidade bloqueada após compras).
 - [x] Compras e entrada de lotes (somente consulta após confirmar; gravação atômica no banco).
+- [ ] Módulo Produtos e Receitas:
+  - [x] Etapa 1 — modelagem e segurança no banco (products, recipe_items, RLS admin, função de custo de reposição).
+  - [x] Etapa 2 — tela de listagem e visualização de produtos (somente consulta; cadastro/edição aguarda autorização).
+  - [ ] Etapa 3 — cadastro/edição de produtos, ficha técnica e precificação.
 - [ ] Demais módulos.
