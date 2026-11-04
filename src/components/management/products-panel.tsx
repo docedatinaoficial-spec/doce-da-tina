@@ -28,7 +28,9 @@ const KEY = ['products'];
 const num = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 3 });
 const brl = (v: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
 const dateBR = (iso: string) => new Intl.DateTimeFormat('pt-BR').format(new Date(iso));
-const durationBR = (m: number) => (m < 60 ? `${m} phút`.replace('phút', 'phút') && `${m} phút`.replace('phút', 'phút') : `${Math.floor(m / 60)} giờ ${m % 60} phút`);
+const durationBR = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`);
+
+function Row({ label, value }: { label: string; value: string }) {
   return <div className="setting-row"><span>{label}</span><strong>{value}</strong></div>;
 }
 
@@ -76,7 +78,7 @@ export function ProductsPanel() {
       <div className="flex flex-wrap gap-2">
         <div className="relative">
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" size={15} />
-          <Input aria-label="Buscar produto" placeholder="Buscar por nome hoặc categoria…" className="pl-8 w-60"
+          <Input aria-label="Buscar produto" placeholder="Buscar por nome ou categoria…" className="pl-8 w-60"
             value={search} onChange={e => setSearch(e.target.value)} />
         </div>
         <select aria-label="Filtrar situação dos produtos" className="h-9 rounded-md border border-input bg-background px-2 text-sm"
@@ -86,7 +88,7 @@ export function ProductsPanel() {
       </div>
     </div>
 
-    {isLoading ? <div className="p-8 text-sm text-muted-foreground">Đang tải sản phẩm…</div>
+    {isLoading ? <div className="p-8 text-sm text-muted-foreground">Carregando produtos…</div>
       : error ? <div className="p-8 text-sm text-destructive">Não foi possível carregar os produtos. Tente novamente.</div>
         : list.length === 0
           ? <EmptyState icon={CakeSlice} title={total === 0 ? 'Nenhum produto cadastrado' : 'Nenhum produto encontrado'}
@@ -95,8 +97,8 @@ export function ProductsPanel() {
               : 'Ajuste a busca ou o filtro de situação.'} />
           : <div className="overflow-x-auto"><table className="w-full text-sm">
             <thead><tr className="text-left text-xs text-muted-foreground border-b border-border">
-              <th className="p-3">Tên</th><th className="p-3">Categoria</th><th className="p-3">Rendimento</th>
-              <th className="p-3">Giá bán</th><th className="p-3">Situação</th><th className="p-3 text-right">Ações</th>
+              <th className="p-3">Nome</th><th className="p-3">Categoria</th><th className="p-3">Rendimento</th>
+              <th className="p-3">Preço de venda</th><th className="p-3">Situação</th><th className="p-3 text-right">Ações</th>
             </tr></thead>
             <tbody>{list.map(p => <tr key={p.id} className="border-b border-border last:border-0">
               <td className="p-3 font-medium">{p.name}</td>
