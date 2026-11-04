@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { CakeSlice, Eye, Search } from 'lucide-react';
+import { CakeSlice, Eye, RotateCw, Search, TriangleAlert } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -39,7 +39,7 @@ export function ProductsPanel() {
   const [status, setStatus] = useState<'todos' | 'ativos' | 'inativos'>('ativos');
   const [viewing, setViewing] = useState<Product | null>(null);
 
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch, isFetching } = useQuery({
     queryKey: KEY,
     queryFn: async () => {
       const { data, error } = await supabase
@@ -88,8 +88,17 @@ export function ProductsPanel() {
       </div>
     </div>
 
-    {isLoading ? <div className="p-8 text-sm text-muted-foreground">Carregando produtos…</div>
-      : error ? <div className="p-8 text-sm text-destructive">Não foi possível carregar os produtos. Tente novamente.</div>
+    {isLoading ? <div className="p-3" aria-busy="true" aria-label="Carregando produtos">
+        {[0, 1, 2].map(r => <div key={r} className="flex gap-4 border-b border-border last:border-0 py-3">
+          {[34, 20, 22, 20, 14, 10].map((w, c) => <div key={c} className="h-4 animate-pulse rounded bg-muted" style={{ width: `${w}%` }} />)}
+        </div>)}
+      </div>
+      : error ? <div className="grid place-items-center gap-3 p-10 text-center" role="alert">
+          <div className="empty-icon"><TriangleAlert size={25} strokeWidth={1.5} /></div>
+          <h3 className="font-medium">Não foi possível carregar os produtos</h3>
+          <p className="max-w-md text-sm text-muted-foreground">A lista não foi carregada. Verifique sua conexão e tente novamente — nenhum dado foi perdido, os registros continuam guardados no banco.</p>
+          <Button variant="outline" disabled={isFetching} onClick={() => refetch()}><RotateCw />{isFetching ? 'Carregando…' : 'Tentar novamente'}</Button>
+        </div>
         : list.length === 0
           ? <EmptyState icon={CakeSlice} title={total === 0 ? 'Nenhum produto cadastrado' : 'Nenhum produto encontrado'}
             description={total === 0
@@ -125,7 +134,7 @@ export function ProductsPanel() {
           <Row label="Rendimento" value={`${num.format(Number(viewing.yield_quantity))} ${yieldUnitLabel(viewing.yield_unit)}`} />
           <Row label="Preço de venda" value={viewing.selling_price != null ? brl(Number(viewing.selling_price)) : 'Não definido'} />
           <Row label="Tempo de preparo" value={viewing.prep_time_minutes != null ? durationBR(viewing.prep_time_minutes) : 'Não definido'} />
-          <Row label="Ficha técnica" value={recipeCount.isLoading ? 'Carregando…' : recipeCount.isError ? '—' : recipeCount.data === 0 ? 'Ainda não montada' : `${recipeCount.data} ingrediente(s)`} />
+          <Row label="Ficha técnica" value={recipeCount.isLoading ? 'Carregando…' : recipeCount.isError ? 'Indisponível agora — tente reabrir esta janela.' : recipeCount.data === 0 ? 'Ainda não montada' : `${recipeCount.data} ingrediente(s)`} />
           <Row label="Situação" value={viewing.is_active ? 'Ativo' : 'Inativo'} />
           <Row label="Observações" value={viewing.notes?.trim() || '—'} />
           <Row label="Cadastrado em" value={dateBR(viewing.created_at)} />
