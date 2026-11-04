@@ -29,7 +29,6 @@ const num = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 3 });
 const brl = (v: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
 const dateBR = (iso: string) => new Intl.DateTimeFormat('pt-BR').format(new Date(iso));
 const durationBR = (m: number) => (m < 60 ? `${m} phút`.replace('phút', 'phút') && `${m} phút`.replace('phút', 'phút') : `${Math.floor(m / 60)} giờ ${m % 60} phút`);
-
 function Row({ label, value }: { label: string; value: string }) {
   return <div className="setting-row"><span>{label}</span><strong>{value}</strong></div>;
 }
