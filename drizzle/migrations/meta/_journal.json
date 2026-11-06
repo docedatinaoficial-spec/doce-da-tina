@@ -36,6 +36,13 @@
       "when": 1793676541965,
       "tag": "0004_products_recipes_no_delete",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1793923535337,
+      "tag": "0005_recipe_items_soft_deactivation",
+      "breakpoints": true
     }
   ]
 }
