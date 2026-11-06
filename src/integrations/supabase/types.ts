@@ -195,6 +195,7 @@ export type Database = {
           created_at: string
           id: string
           ingredient_id: string
+          is_active: boolean
           notes: string | null
           product_id: string
           quantity: number
@@ -205,6 +206,7 @@ export type Database = {
           created_at?: string
           id?: string
           ingredient_id: string
+          is_active?: boolean
           notes?: string | null
           product_id: string
           quantity: number
@@ -215,6 +217,7 @@ export type Database = {
           created_at?: string
           id?: string
           ingredient_id?: string
+          is_active?: boolean
           notes?: string | null
           product_id?: string
           quantity?: number

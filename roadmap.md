@@ -8,5 +8,5 @@
 - [ ] Módulo Produtos e Receitas:
   - [x] Etapa 1 — modelagem e segurança no banco (products, recipe_items, RLS admin, função de custo de reposição).
   - [x] Etapa 2 — tela de listagem e visualização de produtos (somente consulta; cadastro/edição aguarda autorização).
-  - [ ] Etapa 3 — cadastro/edição de produtos, ficha técnica e precificação (autorizada; bloqueada até autorização específica para remoção lógica de itens da ficha: recipe_items não possui desativação e DELETE é proibido).
+  - [ ] Etapa 3 — cadastro/edição de produtos, ficha técnica e precificação (em implementação; remoção por desativação autorizada).
 - [ ] Demais módulos.
