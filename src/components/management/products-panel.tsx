@@ -1,22 +1,16 @@
 import { useMemo, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { CakeSlice, Eye, RotateCw, Search, TriangleAlert } from 'lucide-react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { CakeSlice, Eye, Pencil, Plus, Power, RotateCw, Search, TriangleAlert } from 'lucide-react';
+import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { EmptyState } from './empty-state';
-
-export const PRODUCT_CATEGORIES = [
-  ['bolos', 'Bolos'], ['tortas', 'Tortas'], ['doces_tradicionais', 'Doces tradicionais'],
-  ['sobremesas', 'Sobremesas'], ['salgados', 'Salgados'], ['outros', 'Outros'],
-] as const;
-export const YIELD_UNITS = [
-  ['unidade', 'unidade'], ['fatia', 'fatia'], ['cento', 'cento'], ['kg', 'kg'], ['porcao', 'porção'],
-] as const;
-export const catLabel = (c: string) => PRODUCT_CATEGORIES.find(([v]) => v === c)?.[1] ?? c;
-export const yieldUnitLabel = (u: string) => YIELD_UNITS.find(([v]) => v === u)?.[1] ?? u;
+import { ProductForm } from './product-form';
+import { RecipePanel } from './recipe-panel';
+import { catLabel, yieldUnitLabel, brl, num, productError } from '@/lib/product-recipe';
 
 type Product = {
   id: string; name: string; category: string; yield_quantity: number; yield_unit: string;
@@ -25,8 +19,6 @@ type Product = {
 };
 
 const KEY = ['products'];
-const num = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 3 });
-const brl = (v: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
 const dateBR = (iso: string) => new Intl.DateTimeFormat('pt-BR').format(new Date(iso));
 const durationBR = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`);
 
@@ -35,9 +27,13 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 export function ProductsPanel() {
+  const qc = useQueryClient();
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState<'todos' | 'ativos' | 'inativos'>('ativos');
   const [viewing, setViewing] = useState<Product | null>(null);
+  const [editing, setEditing] = useState<Product | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
+  const [confirming, setConfirming] = useState<Product | null>(null);
 
   const { data, isLoading, error, refetch, isFetching } = useQuery({
     queryKey: KEY,
@@ -55,11 +51,23 @@ export function ProductsPanel() {
     queryKey: ['products-recipe-counts', viewing?.id],
     enabled: !!viewing,
     queryFn: async () => {
-      const { count, error } = await supabase.from('recipe_items').select('id', { count: 'exact', head: true }).eq('product_id', viewing!.id);
+      if (!viewing) return 0;
+      const { count, error } = await supabase.from('recipe_items').select('id', { count: 'exact', head: true }).eq('product_id', viewing.id).eq('is_active', true);
       if (error) throw error;
       return count ?? 0;
     },
   });
+
+  const toggle = useMutation({
+    mutationFn: async (p: Product) => {
+      const { error } = await supabase.from('products').update({ is_active: !p.is_active }).eq('id', p.id).select('id').single();
+      if (error) throw error;
+      return !p.is_active;
+    },
+    onSuccess: active => { toast.success(active ? 'Produto reativado.' : 'Produto desativado. A ficha técnica foi preservada.'); setConfirming(null); qc.invalidateQueries({ queryKey: KEY }); },
+    onError: e => toast.error(productError(e)),
+  });
+  const viewed = data?.find(p => p.id === viewing?.id) ?? viewing;
 
   const list = useMemo(() => {
     const q = search.trim().toLocaleLowerCase('pt-BR');
@@ -85,6 +93,7 @@ export function ProductsPanel() {
           value={status} onChange={e => setStatus(e.target.value as typeof status)}>
           <option value="ativos">Ativos</option><option value="inativos">Inativos</option><option value="todos">Todos</option>
         </select>
+        <Button disabled={!data || !!error} onClick={() => { setEditing(null); setFormOpen(true); }}><Plus/>Novo produto</Button>
       </div>
     </div>
 
@@ -102,7 +111,7 @@ export function ProductsPanel() {
         : list.length === 0
           ? <EmptyState icon={CakeSlice} title={total === 0 ? 'Nenhum produto cadastrado' : 'Nenhum produto encontrado'}
             description={total === 0
-              ? 'O catálogo aparecerá aqui após o cadastro dos produtos na próxima etapa.'
+              ? 'Nenhum registro disponível.'
               : 'Ajuste a busca ou o filtro de situação.'} />
           : <div className="overflow-x-auto"><table className="w-full text-sm">
             <thead><tr className="text-left text-xs text-muted-foreground border-b border-border">
@@ -115,31 +124,36 @@ export function ProductsPanel() {
               <td className="p-3">{num.format(Number(p.yield_quantity))} {yieldUnitLabel(p.yield_unit)}</td>
               <td className="p-3">{p.selling_price != null ? brl(Number(p.selling_price)) : '—'}</td>
               <td className="p-3"><Badge variant={p.is_active ? 'default' : 'secondary'}>{p.is_active ? 'Ativo' : 'Inativo'}</Badge></td>
-              <td className="p-3"><div className="flex justify-end">
+              <td className="p-3"><div className="flex justify-end gap-1">
                 <Button size="sm" variant="ghost" aria-label={`Ver detalhes de ${p.name}`} onClick={() => setViewing(p)}><Eye />Ver</Button>
+                <Button size="icon" variant="ghost" aria-label={`Editar produto ${p.name}`} title={`Editar ${p.name}`} onClick={() => { setEditing(p); setFormOpen(true); }}><Pencil/></Button>
+                <Button size="icon" variant="ghost" aria-label={`${p.is_active ? 'Desativar' : 'Reativar'} produto ${p.name}`} title={p.is_active ? 'Desativar produto' : 'Reativar produto'} disabled={toggle.isPending} onClick={() => setConfirming(p)}><Power/></Button>
               </div></td>
             </tr>)}</tbody>
           </table></div>}
 
-    <div className="panel-footer">{total === 0 ? 'Nenhum produto cadastrado' : `${active} ativo(s) · ${total - active} inativo(s) · Cadastro e edição chegam na próxima etapa`}</div>
+    <div className="panel-footer">{total === 0 ? 'Nenhum produto cadastrado' : `${active} ativo(s) · ${total - active} inativo(s)`}</div>
+
+    {formOpen && <ProductForm product={editing} products={data ?? []} onClose={() => setFormOpen(false)}/>}
+    <Dialog open={!!confirming} onOpenChange={o => { if (!o && !toggle.isPending) setConfirming(null); }}><DialogContent><DialogHeader><DialogTitle>{confirming?.is_active ? 'Desativar produto' : 'Reativar produto'}</DialogTitle><DialogDescription>{confirming?.name} — a ficha técnica e os registros serão preservados.</DialogDescription></DialogHeader><div className="flex justify-end gap-2"><Button variant="outline" disabled={toggle.isPending} onClick={() => setConfirming(null)}>Cancelar</Button><Button disabled={toggle.isPending} onClick={() => { if (confirming) toggle.mutate(confirming); }}>{toggle.isPending ? 'Salvando…' : 'Confirmar'}</Button></div></DialogContent></Dialog>
 
     <Dialog open={!!viewing} onOpenChange={o => { if (!o) setViewing(null); }}>
-      <DialogContent>
+      <DialogContent className="sm:max-w-2xl max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{viewing?.name}</DialogTitle>
-          <DialogDescription>Detalhes do produto — somente consulta nesta etapa.</DialogDescription>
+          <DialogTitle>{viewed?.name}</DialogTitle>
+          <DialogDescription>Detalhes, ficha técnica e custos de reposição</DialogDescription>
         </DialogHeader>
-        {viewing && <div className="grid gap-2">
-          <Row label="Categoria" value={catLabel(viewing.category)} />
-          <Row label="Rendimento" value={`${num.format(Number(viewing.yield_quantity))} ${yieldUnitLabel(viewing.yield_unit)}`} />
-          <Row label="Preço de venda" value={viewing.selling_price != null ? brl(Number(viewing.selling_price)) : 'Não definido'} />
-          <Row label="Tempo de preparo" value={viewing.prep_time_minutes != null ? durationBR(viewing.prep_time_minutes) : 'Não definido'} />
+        {viewed && <div className="grid gap-2 min-w-0">
+          <Row label="Categoria" value={catLabel(viewed.category)} />
+          <Row label="Rendimento" value={`${num.format(Number(viewed.yield_quantity))} ${yieldUnitLabel(viewed.yield_unit)}`} />
+          <Row label="Preço de venda" value={viewed.selling_price != null ? brl(Number(viewed.selling_price)) : 'Não definido'} />
+          <Row label="Tempo de preparo" value={viewed.prep_time_minutes != null ? durationBR(viewed.prep_time_minutes) : 'Não definido'} />
           <Row label="Ficha técnica" value={recipeCount.isLoading ? 'Carregando…' : recipeCount.isError ? 'Indisponível agora — tente reabrir esta janela.' : recipeCount.data === 0 ? 'Ainda não montada' : `${recipeCount.data} ingrediente(s)`} />
-          <Row label="Situação" value={viewing.is_active ? 'Ativo' : 'Inativo'} />
-          <Row label="Observações" value={viewing.notes?.trim() || '—'} />
-          <Row label="Cadastrado em" value={dateBR(viewing.created_at)} />
-          <Row label="Última atualização" value={dateBR(viewing.updated_at)} />
-          <p className="text-xs text-muted-foreground">O cadastro/edição de produtos e a montagem da ficha técnica serão habilitados na próxima etapa, com sua autorização.</p>
+          <Row label="Situação" value={viewed.is_active ? 'Ativo' : 'Inativo'} />
+          <Row label="Observações" value={viewed.notes?.trim() || '—'} />
+          <Row label="Cadastrado em" value={dateBR(viewed.created_at)} />
+          <Row label="Última atualização" value={dateBR(viewed.updated_at)} />
+          <div className="border-t border-border pt-4 mt-2"><RecipePanel product={viewed}/></div>
         </div>}
       </DialogContent>
     </Dialog>
