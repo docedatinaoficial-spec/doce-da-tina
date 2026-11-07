@@ -23,7 +23,7 @@ const dateBR = (iso: string) => new Intl.DateTimeFormat('pt-BR').format(new Date
 const durationBR = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`);
 
 function Row({ label, value }: { label: string; value: string }) {
-  return <div className="setting-row"><span>{label}</span><strong>{value}</strong></div>;
+  return <div className="setting-row flex-wrap gap-2"><span className="min-w-0 break-words">{label}</span><strong className="min-w-0 break-words">{value}</strong></div>;
 }
 
 export function ProductsPanel() {
