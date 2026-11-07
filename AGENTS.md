@@ -21,3 +21,5 @@
 - Purchase integrity is enforced by DB triggers: `created_by` comes from the session, expiry ≥ purchase date, and `quantity_in_stock_unit` is computed (g↔kg, ml↔litro, no cross-dimension) — so the browser can never supply trusted values.
 - Purchases are created only through the `register_purchase` SECURITY DEFINER function (admin check, active supplier/ingredients, all-or-nothing) and are read-only afterwards (no INSERT/UPDATE/DELETE grants on purchases/purchase_items) — to preserve history and stock/cost consistency.
 - Each purchase item is a stock lot; stock per ingredient is derived as the sum of `quantity_in_stock_unit` over its items, never stored separately — so no entry is counted twice.
+- Products use separate product and recipe editors with browser-safe validation/cost helpers; authenticated client writes rely on existing admin RLS, avoiding unnecessary privileged services.
+- Recipe removal updates `recipe_items.is_active`, retaining the unique product/ingredient link for reactivation; current costs include only active links and obtain unit factors and replacement prices from existing database functions.
