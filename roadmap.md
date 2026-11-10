@@ -1,4 +1,5 @@
 # Etapas
+- [ ] Descrições de venda por IA: seleção de produto, público e estilo, geração protegida e verificação sem gravações.
 - [x] Estrutura visual e navegação.
 - [x] Login seguro, páginas protegidas, botão Sair (testado: login, sair, sessão após recarregar).
 - [x] Banco: fornecedores, ingredientes, compras e itens de compra com segurança por perfil de administradora.

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CakeSlice, Eye, Pencil, Plus, Power, RotateCw, Search, TriangleAlert } from 'lucide-react';
+import { CakeSlice, Eye, Pencil, Plus, Power, RotateCw, Search, Sparkles, TriangleAlert } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { EmptyState } from './empty-state';
 import { ProductForm } from './product-form';
 import { RecipePanel } from './recipe-panel';
+import { SalesDescriptionDialog } from './sales-description-dialog';
 import { catLabel, yieldUnitLabel, brl, num, productError } from '@/lib/product-recipe';
 
 type Product = {
@@ -33,6 +34,7 @@ export function ProductsPanel() {
   const [viewing, setViewing] = useState<Product | null>(null);
   const [editing, setEditing] = useState<Product | null>(null);
   const [formOpen, setFormOpen] = useState(false);
+  const [salesOpen, setSalesOpen] = useState(false);
   const [confirming, setConfirming] = useState<Product | null>(null);
 
   const { data, isLoading, error, refetch, isFetching } = useQuery({
@@ -94,6 +96,7 @@ export function ProductsPanel() {
           <option value="ativos">Ativos</option><option value="inativos">Inativos</option><option value="todos">Todos</option>
         </select>
         <Button disabled={!data || !!error} onClick={() => { setEditing(null); setFormOpen(true); }}><Plus/>Novo produto</Button>
+        <Button variant="outline" disabled={!data?.length || !!error} title={data?.length ? 'Gerar descrição de venda personalizada' : 'Cadastre um produto para gerar uma descrição'} onClick={() => setSalesOpen(true)}><Sparkles/>Descrição de venda</Button>
       </div>
     </div>
 
@@ -135,6 +138,7 @@ export function ProductsPanel() {
     <div className="panel-footer">{total === 0 ? 'Nenhum produto cadastrado' : `${active} ativo(s) · ${total - active} inativo(s)`}</div>
 
     {formOpen && <ProductForm product={editing} products={data ?? []} onClose={() => setFormOpen(false)}/>}
+    {salesOpen && <SalesDescriptionDialog products={data ?? []} onClose={() => setSalesOpen(false)}/>}
     <Dialog open={!!confirming} onOpenChange={o => { if (!o && !toggle.isPending) setConfirming(null); }}><DialogContent><DialogHeader><DialogTitle>{confirming?.is_active ? 'Desativar produto' : 'Reativar produto'}</DialogTitle><DialogDescription>{confirming?.name} — a ficha técnica e os registros serão preservados.</DialogDescription></DialogHeader><div className="flex justify-end gap-2"><Button variant="outline" disabled={toggle.isPending} onClick={() => setConfirming(null)}>Cancelar</Button><Button disabled={toggle.isPending} onClick={() => { if (confirming) toggle.mutate(confirming); }}>{toggle.isPending ? 'Salvando…' : 'Confirmar'}</Button></div></DialogContent></Dialog>
 
     <Dialog open={!!viewing} onOpenChange={o => { if (!o) setViewing(null); }}>
