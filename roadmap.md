@@ -1,4 +1,6 @@
 # Etapas
+- [x] Descrições de venda por IA: seleção de produto, público e estilo, geração protegida e cópia; resposta real da IA com dados em memória, formulário desktop/celular e rejeição de produto inexistente verificados sem gravações.
+  - [ ] Geração completa com produto real cadastrado: aguarda cadastro pela confeiteira (banco sem produtos; nenhum registro de teste criado).
 - [x] Estrutura visual e navegação.
 - [x] Login seguro, páginas protegidas, botão Sair (testado: login, sair, sessão após recarregar).
 - [x] Banco: fornecedores, ingredientes, compras e itens de compra com segurança por perfil de administradora.

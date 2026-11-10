@@ -23,3 +23,4 @@
 - Each purchase item is a stock lot; stock per ingredient is derived as the sum of `quantity_in_stock_unit` over its items, never stored separately — so no entry is counted twice.
 - Products use separate product and recipe editors with browser-safe validation/cost helpers; authenticated client writes rely on existing admin RLS, avoiding unnecessary privileged services.
 - Recipe removal updates `recipe_items.is_active`, retaining the unique product/ingredient link for reactivation; current costs include only active links and obtain unit factors and replacement prices from existing database functions.
+- Sales descriptions use an authenticated admin-checked server function that reads product/active-recipe facts under existing RLS and calls server-only AI Gateway Responses helpers; generated text is not persisted, so no business records or security policies change.
