@@ -50,6 +50,126 @@ export type Database = {
         }
         Relationships: []
       }
+      production_consumptions: {
+        Row: {
+          created_at: string
+          id: string
+          ingredient_id: string
+          production_order_id: string
+          purchase_item_id: string
+          quantity_consumed: number
+          total_cost_snapshot: number
+          unit_cost_snapshot: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          ingredient_id: string
+          production_order_id: string
+          purchase_item_id: string
+          quantity_consumed: number
+          total_cost_snapshot: number
+          unit_cost_snapshot: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          ingredient_id?: string
+          production_order_id?: string
+          purchase_item_id?: string
+          quantity_consumed?: number
+          total_cost_snapshot?: number
+          unit_cost_snapshot?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "production_consumptions_ingredient_id_fkey"
+            columns: ["ingredient_id"]
+            isOneToOne: false
+            referencedRelation: "ingredients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "production_consumptions_production_order_id_fkey"
+            columns: ["production_order_id"]
+            isOneToOne: false
+            referencedRelation: "production_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "production_consumptions_purchase_item_id_fkey"
+            columns: ["purchase_item_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      production_orders: {
+        Row: {
+          cancelled_at: string | null
+          completed_at: string | null
+          cost_status: string | null
+          created_at: string
+          created_by: string
+          id: string
+          notes: string | null
+          planned_at: string
+          planned_quantity: number
+          produced_quantity: number | null
+          product_id: string
+          recipe_snapshot: Json
+          started_at: string | null
+          status: string
+          total_cost: number | null
+          updated_at: string
+        }
+        Insert: {
+          cancelled_at?: string | null
+          completed_at?: string | null
+          cost_status?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          notes?: string | null
+          planned_at: string
+          planned_quantity: number
+          produced_quantity?: number | null
+          product_id: string
+          recipe_snapshot: Json
+          started_at?: string | null
+          status?: string
+          total_cost?: number | null
+          updated_at?: string
+        }
+        Update: {
+          cancelled_at?: string | null
+          completed_at?: string | null
+          cost_status?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          notes?: string | null
+          planned_at?: string
+          planned_quantity?: number
+          produced_quantity?: number | null
+          product_id?: string
+          recipe_snapshot?: Json
+          started_at?: string | null
+          status?: string
+          total_cost?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "production_orders_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       products: {
         Row: {
           category: string
@@ -303,6 +423,23 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      cancel_production_order: {
+        Args: { _order_id: string }
+        Returns: undefined
+      }
+      complete_production_order: {
+        Args: { _order_id: string; _produced_quantity: number }
+        Returns: undefined
+      }
+      create_production_order: {
+        Args: {
+          _notes: string
+          _planned_at: string
+          _planned_quantity: number
+          _product_id: string
+        }
+        Returns: string
+      }
       get_ingredient_replacement_cost: {
         Args: { _ingredient_id: string }
         Returns: number
@@ -314,6 +451,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      purchase_item_balance: {
+        Args: { _purchase_item_id: string }
+        Returns: number
+      }
       register_purchase: {
         Args: {
           _invoice_reference: string
@@ -323,6 +464,10 @@ export type Database = {
           _supplier_id: string
         }
         Returns: string
+      }
+      start_production_order: {
+        Args: { _order_id: string }
+        Returns: undefined
       }
       unit_factor: {
         Args: { _unit: string }
